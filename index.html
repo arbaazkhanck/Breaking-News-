@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEWS NOW</title>
+    <style>
+        :root {
+            --primary-color: #D32F2F;
+            --secondary-color: #FFFFFF;
+            --accent-color: #FFC107;
+            --text-color: #333333;
+            --light-gray: #f4f4f4;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #666666;
+            --shadow-color: rgba(0, 0, 0, 0.15);
+            --border-radius: 12px;
+            --font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            line-height: 1.6;
+            overscroll-behavior-y: contain;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            padding: 1rem 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px var(--shadow-color);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .category-bar {
+            display: flex;
+            overflow-x: auto;
+            padding: 0.5rem 0.5rem 0.8rem 0.5rem;
+            background-color: var(--primary-color);
+            box-shadow: inset 0 -2px 5px rgba(0,0,0,0.1);
+        }
+
+        .category-bar::-webkit-scrollbar {
+            height: 5px;
+        }
+        .category-bar::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 10px;
+        }
+        .category-bar::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .category-btn {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: var(--secondary-color);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            margin: 0 0.3rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .category-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .category-btn.active {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border-color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        #news-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem 0;
+            min-height: 60vh;
+        }
+
+        .news-card {
+            background-color: var(--secondary-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .news-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+        
+        .news-card .no-image {
+            width: 100%;
+            height: 200px;
+            background-color: var(--medium-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-gray);
+            font-style: italic;
+            border-bottom: 1px solid var(--medium-gray);
+            text-align: center;
+            padding: 10px;
+        }
+
+        .news-content {
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-content h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+            font-weight: 700;
+        }
+
+        .news-content p {
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            margin-bottom: 1rem;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .read-more-btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            padding: 0.6rem 1.2rem;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            align-self: flex-start;
+        }
+
+        .read-more-btn:hover {
+            background-color: #A31F1F;
+        }
+
+        .loader, .error-message {
+            text-align: center;
+            font-size: 1.2rem;
+            padding: 2rem;
+            color: var(--dark-gray);
+            width: 100%;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: var(--dark-gray);
+            background-color: var(--medium-gray);
+            margin-top: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+            .category-btn {
+                font-size: 1rem;
+            }
+            #news-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #news-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .category-bar {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>BREAKING NEWS</h1>
+            <div class="category-bar" id="categoryBar">
+                <!-- Category buttons injected via JS -->
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="news-container">
+            <!-- News articles injected via JS -->
+        </div>
+        <div id="loader" class="loader" style="display: none;">समाचार लोड हो रहे हैं...</div>
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+    </main>
+
+    <footer>
+        <div class="container">
+            समाचार <a href="https://rapidapi.com/" target="_blank" rel="noopener">RapidAPI (Real-Time News Data)</a> द्वारा संचालित
+        </div>
+    </footer>
+
+    <script>
+        // --- API Configuration ---
+        const API_KEY = "22fa4dbbd3msh7f2b489f113e631p1bbf81jsn647465fe392e"; 
+        const API_HOST = "real-time-news-data.p.rapidapi.com";
+        const BASE_URL = "https://real-time-news-data.p.rapidapi.com/search";
+
+        // Categories mapped to search queries
+        // Note: Since this is a Search API, we use keywords. 
+        // We set country=IN and lang=hi in the fetch request.
+        const newsCategories = [
+            { displayName: "मुख्य समाचार", query: "India News" },
+            { displayName: "विश्व", query: "World News" },
+            { displayName: "व्यापार", query: "Business" },
+            { displayName: "प्रौद्योगिकी", query: "Technology" },
+            { displayName: "मनोरंजन", query: "Entertainment" },
+            { displayName: "खेल", query: "Sports" },
+            { displayName: "विज्ञान", query: "Science" },
+            { displayName: "स्वास्थ्य", query: "Health" }
+        ];
+
+        let currentQuery = newsCategories[0].query; 
+
+        const newsContainer = document.getElementById('news-container');
+        const categoryBar = document.getElementById('categoryBar');
+        const loader = document.getElementById('loader');
+        const errorMessage = document.getElementById('errorMessage');
+
+        function createCategoryButtons() {
+            newsCategories.forEach(category => {
+                const button = document.createElement('button');
+                button.classList.add('category-btn');
+                button.textContent = category.displayName;
+                button.dataset.query = category.query;
+                
+                if (category.query === currentQuery) {
+                    button.classList.add('active');
+                }
+                
+                button.addEventListener('click', () => {
+                    currentQuery = category.query;
+                    fetchNews();
+                    updateActiveButton(button);
+                });
+                categoryBar.appendChild(button);
+            });
+        }
+
+        function updateActiveButton(activeBtn) {
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            activeBtn.classList.add('active');
+        }
+
+        async function fetchNews() {
+            loader.style.display = 'block';
+            errorMessage.style.display = 'none';
+            newsContainer.innerHTML = ''; 
+
+            // Building the URL with parameters
+            // lang=hi (Hindi), country=IN (India), limit=12
+            const params = new URLSearchParams({
+                query: currentQuery,
+                limit: '12',
+                time_published: 'anytime',
+                country: 'IN',
+                lang: 'hi' // Set language to Hindi
+            });
+
+            const url = `${BASE_URL}?${params.toString()}`;
+            
+            console.log("Fetching:", url);
+
+            const options = {
+                method: 'GET',
+                headers: {
+                    'X-RapidAPI-Key': API_KEY,
+                    'X-RapidAPI-Host': API_HOST
+                }
+            };
+
+            try {
+                const response = await fetch(url, options);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log("API Data:", data);
+
+                // The API usually returns 'data' as the array of articles
+                const articles = data.data || [];
+
+                if (articles.length === 0) {
+                     displayNews([]); 
+                } else {
+                    displayNews(articles);
+                }
+
+            } catch (error) {
+                console.error('Error fetching news:', error);
+                displayError(`त्रुटि: ${error.message}. कृपया पुनः प्रयास करें।`);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        function displayNews(articles) {
+            if (!articles || articles.length === 0) {
+                newsContainer.innerHTML = '<p class="error-message">इस श्रेणी में कोई समाचार उपलब्ध नहीं है।</p>';
+                return;
+            }
+
+            articles.forEach(article => {
+                // Ensure we have a title
+                const title = article.title || article.snippet; 
+                if (!title) return;
+
+                // Handle different property names from the new API
+                // photo_url is common in Real-Time News Data API, fallback to 'image'
+                const imageUrl = article.photo_url || article.image;
+                const linkUrl = article.link || article.url;
+                const descText = article.snippet || article.description || "विवरण उपलब्ध नहीं है।";
+
+                const newsCard = document.createElement('div');
+                newsCard.classList.add('news-card');
+
+                let imageHtml;
+                if (imageUrl) {
+                    imageHtml = `<img src="${imageUrl}" alt="News Image" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'no-image\\'><span>छवि उपलब्ध नहीं</span></div>';">`;
+                } else {
+                    imageHtml = `<div class="no-image"><span>छवि उपलब्ध नहीं</span></div>`;
+                }
+
+                const contentHtml = `
+                    <div class="news-content">
+                        <h3>${title}</h3>
+                        <p>${descText}</p> 
+                        <a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="read-more-btn">और पढ़ें</a>
+                    </div>
+                `;
+
+                newsCard.innerHTML = imageHtml + contentHtml;
+                newsContainer.appendChild(newsCard);
+            });
+        }
+        
+        function displayError(message) {
+            newsContainer.innerHTML = ''; 
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createCategoryButtons();
+            fetchNews();
+        });
+
+    </script>
+</body>
+</html>
+<script type="text/javascript">
+  atOptions = {
+  	'key' : 'aa3bd8a4275b3e72956aaf5c2a286aa9',
+  	'format' : 'iframe',
+  	'height' : 50,
+  	'width' : 320,
+  	'params' : {}
+  };
+</script>
+<script
+  type="text/javascript"
+  src="https://www.highperformanceformat.com/aa3bd8a4275b3e72956aaf5c2a286aa9/invoke.js"
+></script>
